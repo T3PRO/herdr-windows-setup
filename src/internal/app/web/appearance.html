@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Herdr Appearance</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="stylesheet" href="/shared.css"><link rel="stylesheet" href="/fonts.css">
+<style>
+main{flex:1;min-height:0;display:grid;grid-template-columns:318px 1fr;gap:14px;padding:14px 20px 12px}
+.themes{display:flex;flex-direction:column;min-height:0;padding:12px}
+.themes input[type=text]{width:100%;margin-bottom:8px}
+.tlist{overflow:auto;flex:1;margin:0 -6px;padding:0 6px}
+.tgroup{font-size:11px;letter-spacing:.2em;color:var(--dim);margin:12px 0 5px}
+.trow{display:flex;align-items:center;gap:10px;padding:6px 8px;border:1px solid transparent;border-radius:8px;cursor:pointer}
+.trow:hover{background:var(--panel2)}
+.trow.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.sw{display:flex;border-radius:5px;overflow:hidden;border:1px solid var(--line);flex:none}
+.sw i{width:11px;height:26px;display:block}
+.trow .nm{flex:1;min-width:0}
+.trow .nm b{font-weight:400;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow .nm small{color:var(--dim);font-size:11.5px}
+.trow .tick{color:var(--accent);width:14px;text-align:center}
+.right{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}
+.preview{flex:0 0 300px;min-height:0}
+.controls{flex:1;overflow:auto;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 36px;align-content:start}
+.controls h3{grid-column:1/-1;margin:6px 0 0}
+.controls .row label.name{flex-basis:176px}
+.btn{white-space:nowrap}
+.fonts{max-height:196px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.frow{display:flex;gap:10px;align-items:baseline;padding:4px 10px;cursor:pointer;font-size:15px}
+.frow:hover{background:var(--panel2)}
+.frow.on{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.frow.off{opacity:.4;cursor:default}
+.frow small{font:12px var(--mono);color:var(--dim);margin-left:auto;white-space:nowrap}
+.full{grid-column:1/-1}
+.status{color:var(--sub);font-size:13px;min-height:20px;padding:0 4px}
+.status .ok{color:var(--good)}.status .bad{color:var(--bad)}
+.toast{position:fixed;right:22px;bottom:22px;background:var(--panel2);border:1px solid var(--accent);padding:9px 16px;border-radius:8px;display:none}
+</style></head>
+<body><div id="app">
+<header class="top">
+  <span class="brand">▲ HERDR</span><span class="sub">appearance</span><span class="grow"></span>
+  <span id="tags"></span>
+  <button class="btn" id="revert" title="Go back to how it was when this window opened">Revert</button>
+  <button class="btn" id="defaults" title="Original Tokyo Night look">Defaults</button>
+  <button class="btn primary" id="open" style="padding:7px 18px">Open Herdr</button>
+</header>
+<main>
+  <aside class="card themes">
+    <input type="text" id="filter" placeholder="Filter themes">
+    <div class="tlist" id="tlist"></div>
+  </aside>
+  <section class="right">
+    <div class="preview" id="preview"></div>
+    <div class="card controls" id="controls">
+      <h3>Theme</h3>
+      <div class="row full"><label class="name">Follow Windows light / dark</label>
+        <label class="switch"><input type="checkbox" id="auto"><span></span></label>
+        <span class="hint grow" id="autohint">Picks the theme below when Herdr starts.</span>
+        <select id="autoDark"></select><select id="autoLight"></select></div>
+      <div class="row"><label class="name">Accent colour</label><input type="color" id="accent"><button class="btn" id="accentReset" style="padding:4px 10px">Theme default</button></div>
+      <div class="row"><label class="name">Bold uses bright colours</label><label class="switch"><input type="checkbox" id="bright"><span></span></label></div>
+      <h3>Font</h3>
+      <div class="full"><div class="fonts" id="fonts"></div></div>
+      <div class="row"><label class="name">Size (pt)</label><input type="number" id="size" min="6" max="32"></div>
+      <div class="row"><label class="name">Line height</label><input type="range" id="line" min="1" max="1.6" step="0.05"><span id="lineV" class="hint" style="width:44px"></span></div>
+      <h3>Window</h3>
+      <div class="row"><label class="name">Opacity</label><input type="range" id="opacity" min="60" max="100" step="1"><span id="opV" class="hint" style="width:44px"></span></div>
+      <div class="row"><label class="name">Windows Terminal cursor</label><label class="switch"><input type="checkbox" id="native"><span></span></label>
+        <select id="cursor"><option value="block">Block</option><option value="ibeam">I-beam</option><option value="underline">Underline</option></select>
+        <label class="hint"><input type="checkbox" id="blink"> blink</label></div>
+      <div class="hint full" id="cursorNote">Herdr draws its own steady cursor on Windows to avoid flicker. Turn this on to use the terminal's cursor shape and blink instead (it can flicker while panes repaint).</div>
+    </div>
+    <div class="status" id="status"></div>
+  </section>
+</main></div>
+<div class="toast" id="toast"></div>
+<script src="/shared.js"></script>
+<script>
+let D, S, ORIG, RES, lastManual = 'arc';
+const clone = (o) => JSON.parse(JSON.stringify(o));
+function say(msgs, err) {
+  const el = $('#status');
+  if (err) { el.replaceChildren(h('span', { class: 'bad' }, err)); return; }
+  el.replaceChildren(h('span', { class: 'ok' }, '● '), msgs.join('   ·   '));
+}
+function toast(t) { const e = $('#toast'); e.textContent = t; e.style.display = 'block'; setTimeout(() => e.style.display = 'none', 2600); }
+const push = debounce(async () => {
+  try {
+    RES = await api('/api/appearance/apply', 'POST', S);
+    S = RES.state;
+    paint(false);
+    say(RES.messages);
+  } catch (e) { say([], 'Could not apply: ' + e.message); }
+}, 220);
+function change(fn) { fn(); paintLocal(); push(); }
+
+function themeRow(t) {
+  const p = t.palette;
+  return h('div', { class: 'trow', 'data-id': t.id, onclick: () => change(() => { S.theme = t.id; lastManual = t.id; }) },
+    h('div', { class: 'sw' }, [t.bg, t.fg, t.accent, p[1], p[2], p[4]].map(c => h('i', { style: { background: c } }))),
+    h('div', { class: 'nm' }, h('b', {}, t.name), h('small', {}, t.mode + ' · ' + (t.base ? 'herdr built-in UI' : 'tuned UI colours'))),
+    h('span', { class: 'tick' }, ''));
+}
+function buildThemes() {
+  const f = $('#filter').value.trim().toLowerCase();
+  const box = $('#tlist'); box.replaceChildren();
+  const autoRow = h('div', { class: 'trow', 'data-id': 'auto', onclick: () => change(() => { S.theme = 'auto'; }) },
+    h('div', { class: 'sw' }, h('i', { style: { background: '#02060b' } }), h('i', { style: { background: '#c8e6f0' } }), h('i', { style: { background: '#ffffff' } }), h('i', { style: { background: '#1f2933' } })),
+    h('div', { class: 'nm' }, h('b', {}, 'Follow Windows'), h('small', {}, 'dark / light at launch')), h('span', { class: 'tick' }, ''));
+  if (!f) box.append(autoRow);
+  for (const g of ['RepoLuma', 'Classic', 'Custom']) {
+    const list = D.themes.filter(t => t.group === g && (!f || (t.name + ' ' + t.id).toLowerCase().includes(f)));
+    if (!list.length) continue;
+    box.append(h('div', { class: 'tgroup' }, ({ RepoLuma: 'REPOLUMA THEMES', Classic: 'CLASSIC THEMES', Custom: 'YOUR THEMES' })[g]), ...list.map(themeRow));
+  }
+  markThemes();
+}
+function markThemes() {
+  $$('.trow').forEach(r => { const on = r.dataset.id === S.theme; r.classList.toggle('on', on); $('.tick', r).textContent = on ? '✓' : ''; });
+}
+function buildFonts() {
+  const box = $('#fonts'); box.replaceChildren();
+  for (const f of D.fonts) {
+    const row = h('div', { class: 'frow' + (f.installed ? '' : ' off'), 'data-f': f.family, style: { fontFamily: `"${f.family}", monospace` },
+      onclick: () => { if (f.installed) change(() => { S.font = f.family; }); } }, f.label, h('small', {}, f.installed ? f.hint : 'not installed'));
+    box.append(row);
+  }
+  markFonts();
+}
+function markFonts() { $$('.frow').forEach(r => r.classList.toggle('on', r.dataset.f === S.font)); }
+function fillSelect(sel, mode, val) {
+  sel.replaceChildren(...D.themes.filter(t => t.mode === mode).map(t => h('option', { value: t.id }, t.name)));
+  sel.value = val;
+}
+function paintLocal() {
+  markThemes(); markFonts();
+  const auto = S.theme === 'auto';
+  $('#auto').checked = auto;
+  $('#autoDark').style.display = $('#autoLight').style.display = auto ? '' : 'none';
+  $('#autohint').style.display = auto ? 'none' : '';
+  $('#size').value = S.size; $('#line').value = S.line; $('#lineV').textContent = (+S.line).toFixed(2);
+  $('#opacity').value = S.opacity; $('#opV').textContent = S.opacity + '%';
+  $('#bright').checked = S.bright_bold; $('#native').checked = S.native_cursor;
+  $('#cursor').value = S.cursor; $('#blink').checked = S.blink;
+  $('#cursor').disabled = $('#blink').disabled = !S.native_cursor;
+  $('#cursorNote').style.opacity = S.native_cursor ? .5 : 1;
+  $('#accent').value = S.accent || RES.theme.accent;
+}
+function paint(listToo) {
+  chrome(RES);
+  renderPreview($('#preview'), RES, S.font);
+  paintLocal();
+}
+async function init() {
+  D = await api('/api/appearance');
+  S = D.state; RES = D.result; ORIG = clone(S);
+  if (S.theme !== 'auto') lastManual = S.theme;
+  const e = D.env;
+  $('#tags').replaceChildren(
+    h('span', { class: 'tag ' + (e.wt ? 'ok' : 'warn') }, e.wt ? 'Windows Terminal' : 'no Windows Terminal'), ' ',
+    h('span', { class: 'tag ' + (e.herdr ? 'ok' : 'warn') }, e.herdr ? 'herdr ' + e.herdr_version : 'herdr not found'));
+  buildThemes(); buildFonts();
+  fillSelect($('#autoDark'), 'dark', S.auto_dark); fillSelect($('#autoLight'), 'light', S.auto_light);
+  paint(true);
+  $('#filter').addEventListener('input', buildThemes);
+  $('#auto').addEventListener('change', e => change(() => { S.theme = e.target.checked ? 'auto' : lastManual; }));
+  $('#autoDark').addEventListener('change', e => change(() => { S.auto_dark = e.target.value; }));
+  $('#autoLight').addEventListener('change', e => change(() => { S.auto_light = e.target.value; }));
+  $('#accent').addEventListener('input', e => change(() => { S.accent = e.target.value; }));
+  $('#accentReset').addEventListener('click', () => change(() => { S.accent = null; }));
+  $('#size').addEventListener('input', e => change(() => { S.size = +e.target.value || S.size; }));
+  $('#line').addEventListener('input', e => change(() => { S.line = +e.target.value; }));
+  $('#opacity').addEventListener('input', e => change(() => { S.opacity = +e.target.value; }));
+  $('#bright').addEventListener('change', e => change(() => { S.bright_bold = e.target.checked; }));
+  $('#native').addEventListener('change', e => change(() => { S.native_cursor = e.target.checked; }));
+  $('#cursor').addEventListener('change', e => change(() => { S.cursor = e.target.value; }));
+  $('#blink').addEventListener('change', e => change(() => { S.blink = e.target.checked; }));
+  $('#revert').addEventListener('click', () => change(() => { S = clone(ORIG); }));
+  $('#defaults').addEventListener('click', () => change(() => { const keep = S.native_cursor; S = clone(D.defaults); S.native_cursor = keep; }));
+  $('#open').addEventListener('click', async () => {
+    try { await api('/api/launch', 'POST', {}); toast('Opening Herdr…'); } catch (e) { say([], e.message); }
+  });
+  say(['Changes apply as you click. Herdr colours update live; fonts and terminal colours show in a new Herdr window.']);
+  startHeartbeat();
+}
+init().catch(e => { document.body.append(h('pre', { style: { padding: '20px', color: '#ff5c7a' } }, 'Could not load: ' + e.message)); });
+</script></body></html>

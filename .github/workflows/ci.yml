@@ -1,0 +1,46 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: src/go.mod
+          cache-dependency-path: src/go.sum
+      - run: ./build.sh
+      - run: cd dist && sha256sum --check SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: herdr-windows-setup
+          path: |
+            dist/HerdrSetup.exe
+            dist/SHA256SUMS
+          retention-days: 7
+  windows-smoke:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: herdr-windows-setup
+      - name: Run per-user setup and uninstall
+        shell: pwsh
+        run: |
+          $expected = (Get-Content .\SHA256SUMS).Split(' ')[0]
+          if ((Get-FileHash .\HerdrSetup.exe).Hash -ne $expected) { throw 'Installer checksum mismatch' }
+          $install = Start-Process -FilePath .\HerdrSetup.exe -ArgumentList '/S','/noherdr','/nofonts','/nolook','/noagents','/nostartmenu','/nowt' -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "Install failed: $($install.ExitCode)" }
+          $tool = Join-Path $env:LOCALAPPDATA 'Programs\HerdrSetup\herdr-theme.exe'
+          & $tool --version
+          if ($LASTEXITCODE -ne 0) { throw 'Installed theme command failed' }
+          $uninstall = Start-Process -FilePath .\HerdrSetup.exe -ArgumentList '/uninstall' -Wait -PassThru
+          if ($uninstall.ExitCode -ne 0 -or (Test-Path $tool)) { throw 'Uninstall failed' }

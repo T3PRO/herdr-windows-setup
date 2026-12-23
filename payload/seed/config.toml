@@ -1,0 +1,10 @@
+onboarding = false
+
+[ui]
+window_title = "▲ HERDR // {workspace}"
+
+[ui.sound]
+enabled = true
+
+[ui.toast]
+delivery = "system"

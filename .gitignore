@@ -1,0 +1,12 @@
+/build/
+/dist/
+/share/
+/releases/
+/README.txt
+/src/internal/payload/data/
+/payload/seed/config.linux-original.toml
+/tools/wine_stub_bcryptprimitives.py
+*.exe
+*.dll
+/tools/export_theme_data.py
+/tools/make_golden.py

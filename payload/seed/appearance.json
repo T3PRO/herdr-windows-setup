@@ -1,0 +1,15 @@
+{
+  "theme": "arc",
+  "auto_dark": "nebula",
+  "auto_light": "paper",
+  "accent": null,
+  "font": "Source Code Pro",
+  "size": 10,
+  "line": 1.0,
+  "letter": 1.0,
+  "title_font": "Share Tech Mono",
+  "opacity": 100,
+  "cursor": "underline",
+  "blink": false,
+  "bright_bold": true
+}

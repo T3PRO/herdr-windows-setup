@@ -1,0 +1,98 @@
+Fonts bundled with the Herdr Windows setup.
+Each family keeps its own licence. Most are SIL Open Font License 1.1 (full text: OFL-1.1.txt).
+Orbitron Mono is a fixed-width derivative of Orbitron, built with the same licence.
+
+Azeret Mono
+  Copyright 2021 The Azeret Project Authors (https://github.com/displaay/azeret)
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://scripts.sil.org/OFL
+  https://scripts.sil.org/OFL
+
+Courier Prime
+  Copyright 2015 The Courier Prime Project Authors (https://github.com/quoteunquoteapps/CourierPrime).
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL
+  http://scripts.sil.org/OFL
+
+Fira Code
+  Copyright 2014-2020 The Fira Code Project Authors (https://github.com/tonsky/FiraCode)
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL
+  http://scripts.sil.org/OFL
+
+Geist Mono
+  Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org
+  https://openfontlicense.org
+
+IBM Plex Mono
+  Copyright 2017 IBM Corp. All rights reserved.
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL
+  http://scripts.sil.org/OFL
+
+Inconsolata
+  Copyright 2006 The Inconsolata Project Authors (https://github.com/cyrealtype/Inconsolata)
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL
+  http://scripts.sil.org/OFL
+
+JetBrainsMono Nerd Font Mono
+  Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://scripts.sil.org/OFL
+  https://scripts.sil.org/OFL
+
+Martian Mono
+  Copyright 2020 The Martian Mono Project Authors (https://github.com/evilmartians/mono)
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://scripts.sil.org/OFL
+  https://scripts.sil.org/OFL
+
+Orbitron Mono
+  Copyright 2018 The Orbitron Project Authors (https://github.com/theleagueof/orbitron), with Reserved Font Name: "Orbitron".
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL
+  http://scripts.sil.org/OFL
+
+Red Hat Mono
+  Copyright 2024 The Red Hat Project Authors (https://github.com/RedHatOfficial/RedHatFont)
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org
+  https://openfontlicense.org
+
+Roboto Mono
+  Copyright 2015 The Roboto Mono Project Authors (https://github.com/googlefonts/robotomono)
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org
+  https://openfontlicense.org
+
+Share Tech Mono
+  Copyright (c) 2012, Carrois Type Design, Ralph du Carrois (post@carrois.com www.carrois.com), with Reserved Font Name 'Share'
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL
+  http://scripts.sil.org/OFL
+
+Sometype Mono
+  Copyright 2018 The Sometype Mono Project Authors (https://github.com/googlefonts/sometype-mono)
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://scripts.sil.org/OFL
+  https://scripts.sil.org/OFL
+
+Source Code Pro
+  © 2023 Adobe (http://www.adobe.com/), with Reserved Font Name ‘Source’
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org
+  https://openfontlicense.org
+
+Space Mono
+  Copyright 2016 The Space Mono Project Authors (https://github.com/googlefonts/spacemono)
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org
+  https://openfontlicense.org
+
+Ubuntu Sans Mono
+  Copyright 2011, 2022, 2023 Canonical Ltd.  Licensed under the Ubuntu Font Licence 1.0
+  Licensed under the Ubuntu Font Licence 1.0.
+  https://ubuntu.com/legal/font-licence
+
+VT323
+  Copyright 2011, The VT323 Project Authors (peter.hull@oikoi.com)
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL
+  http://scripts.sil.org/OFL
+
+Victor Mono
+  Copyright 2023 The Victor Mono Project Authors (https://github.com/rubjo/victor-mono-font)
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://scripts.sil.org/OFL
+  https://scripts.sil.org/OFL
+
+Xanh Mono
+  Copyright 2020 The XanhMono Project Authors (https://github.com/yellow-type-foundry/xanhmono)
+  This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://scripts.sil.org/OFL
+  https://scripts.sil.org/OFL

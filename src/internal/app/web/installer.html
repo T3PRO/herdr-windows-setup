@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Herdr setup</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="stylesheet" href="/shared.css"><link rel="stylesheet" href="/fonts.css">
+<style>
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(380px,1fr) 1.15fr;gap:16px;padding:16px 22px 14px}
+.left{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;padding-right:4px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:9px 2px;border-bottom:1px dashed var(--line)}
+.opt:last-child{border-bottom:0}
+.opt input[type=checkbox]{margin-top:4px;width:17px;height:17px;accent-color:var(--accent);flex:none}
+.opt b{font-weight:400;color:var(--fg)}.opt small{display:block;color:var(--dim);font-size:12.5px}
+.opt.off b{color:var(--dim)}
+.right{display:flex;flex-direction:column;gap:12px;min-height:0}
+.preview{flex:0 0 330px;min-height:0}
+.log{flex:1;min-height:0;overflow:auto;font-size:13px;white-space:pre-wrap;word-break:break-word;color:var(--sub)}
+.log .step{color:var(--accent);display:block;margin-top:6px}
+.log .err{color:var(--bad)}
+.bar{height:5px;background:var(--panel2);border-radius:4px;overflow:hidden;margin:2px 0 10px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);box-shadow:0 0 12px var(--accent);transition:width .3s}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:sticky;bottom:0;padding:10px 0 4px;background:linear-gradient(to bottom,transparent,var(--bg) 35%)}
+.done{border-color:var(--good)}.failed{border-color:var(--bad)}
+.big{font:700 20px var(--disp);letter-spacing:.04em;margin:0 0 4px}
+.cmd{font-size:12.5px;color:var(--dim)}
+</style></head>
+<body><div id="app">
+<header class="top">
+  <span class="brand">▲ HERDR</span><span class="sub">setup for Windows</span><span class="grow"></span>
+  <span id="tags"></span>
+</header>
+<main>
+  <section class="left">
+    <div class="card" id="head"></div>
+    <div class="card" id="opts"><h3>What to install</h3></div>
+    <div class="actions" id="actions"></div>
+    <div class="cmd" id="cmd"></div>
+  </section>
+  <section class="right">
+    <div class="preview" id="preview"></div>
+    <div class="card log" id="logbox" style="display:none"><div class="bar"><i id="barfill"></i></div><div id="log"></div></div>
+    <div class="card" id="aboutbox"><h3>What this does</h3>
+      <div class="hint" style="line-height:1.7">
+        Installs the official Herdr for Windows, your fonts, your theme and a Windows Terminal profile called "Herdr".
+        Nothing here needs administrator rights. Everything is per user and can be removed again from Apps &amp; features.
+        Your Herdr workspaces and projects stay on the other computer.
+      </div></div>
+  </section>
+</main></div>
+<script src="/shared.js"></script>
+<script>
+let I, O, busy = false;
+const AGENT_TXT = { claude: 'Claude Code', codex: 'Codex', 'antigravity-cli': 'Antigravity CLI' };
+function opt(key, title, detail, checked, disabled) {
+  const cb = h('input', { type: 'checkbox', id: 'o_' + key, disabled: !!disabled });
+  cb.checked = !!checked;
+  return h('label', { class: 'opt' + (disabled ? ' off' : '') }, cb, h('div', {}, h('b', {}, title), h('small', {}, detail)));
+}
+function build() {
+  const e = I.env, o = I.options;
+  $('#tags').replaceChildren(
+    h('span', { class: 'tag ' + (e.wt ? 'ok' : 'warn') }, e.wt ? 'Windows Terminal found' : 'no Windows Terminal'), ' ',
+    h('span', { class: 'tag ' + (I.installed ? 'ok' : ''), id: 'instTag' }, I.installed ? 'setup installed' : 'not installed yet'));
+  $('#head').replaceChildren(
+    h('div', { class: 'big' }, I.installed ? 'Repair or update' : 'Set up Herdr'),
+    h('div', { class: 'hint' }, I.installed
+      ? 'This PC already has the Herdr setup. Run it again to repair it or to bring it up to date.'
+      : 'Your Herdr, with your look, ready to open from the Start menu.'));
+  const box = $('#opts'); box.replaceChildren(h('h3', {}, 'What to install'));
+  const installedTxt = e.herdr_version ? `Installed now: ${e.herdr_version}. A newer version is never replaced.` : 'Not installed on this PC yet.';
+  box.append(
+    opt('herdr', `Herdr ${I.bundled_herdr}`, `Official Windows build, bundled in this file. ${installedTxt}`, o.herdr),
+    opt('look', 'Your Herdr look', `${I.preview.theme.name} theme, ${I.preview.state.font} ${I.preview.state.size} pt: herdr config and the Windows Terminal profile "Herdr".`, o.look),
+    opt('fonts', 'Fonts', `${I.font_families} monospace families, installed for your user only.`, o.fonts),
+    opt('start_menu', 'Start menu shortcuts', 'Herdr and Herdr Appearance.', o.start_menu),
+    opt('desktop', 'Desktop shortcut', 'Optional.', o.desktop));
+  if (!e.wt && e.windows) box.append(opt('install_wt', 'Install Windows Terminal', 'Not found. Uses winget (needs internet). Without it Herdr opens in a plain console window.', o.install_wt));
+  const ag = h('div', {}, h('h3', { style: { marginTop: '12px' } }, 'Agent integrations (state in the sidebar)'));
+  for (const a of I.agents) ag.append(opt('ag_' + a.id, AGENT_TXT[a.id] || a.label, a.detected ? 'Found on this PC.' : 'Not found on this PC.', (o.integrations || []).includes(a.id), false));
+  box.append(ag);
+  const act = $('#actions'); act.replaceChildren();
+  act.append(h('button', { class: 'btn primary', id: 'go', onclick: start }, I.installed ? 'Repair / update' : 'Install'));
+  if (I.installed) act.append(h('button', { class: 'btn danger', id: 'rm', onclick: remove }, 'Uninstall'));
+  $('#cmd').textContent = 'Silent install: HerdrSetup.exe /S    Remove: HerdrSetup.exe /uninstall    Log: ' + I.log_path;
+}
+function readOptions() {
+  const g = (k) => { const c = $('#o_' + k); return c ? c.checked : false; };
+  return { herdr: g('herdr'), look: g('look'), fonts: g('fonts'), start_menu: g('start_menu'), desktop: g('desktop'), install_wt: g('install_wt'),
+    integrations: I.agents.filter(a => g('ag_' + a.id)).map(a => a.id) };
+}
+function addLog(lines) {
+  const log = $('#log');
+  for (const l of lines) {
+    const m = /^\[(\d+)\/(\d+)\]/.exec(l);
+    if (m) $('#barfill').style.width = (100 * m[1] / m[2]) + '%';
+    const cls = /^(FAILED|\s+(cannot|note: could not))/.test(l) ? 'err' : (m ? 'step' : '');
+    log.append(h('span', { class: cls, style: { display: 'block' } }, l));
+  }
+  const box = $('#logbox'); box.scrollTop = box.scrollHeight;
+}
+async function pollLog(since) {
+  for (;;) {
+    const r = await api('/api/install/log?since=' + since);
+    since = r.next; addLog(r.lines);
+    if (!r.running && r.finished) return r;
+    await new Promise(res => setTimeout(res, 350));
+  }
+}
+function finish(r, what) {
+  busy = false;
+  const act = $('#actions'); act.replaceChildren();
+  const ok = !r.error;
+  $('#barfill').style.background = ok ? '' : 'var(--bad)';
+  $('#barfill').style.boxShadow = ok ? '' : '0 0 12px var(--bad)';
+  if (ok) { const t = $('#instTag'); const on = what !== 'rm'; t.className = 'tag ' + (on ? 'ok' : ''); t.textContent = on ? 'setup installed' : 'not installed yet'; }
+  $('#head').className = 'card ' + (ok ? 'done' : 'failed');
+  $('#head').replaceChildren(
+    h('div', { class: 'big' }, ok ? (what === 'rm' ? 'Setup removed' : 'Herdr is ready') : 'Setup did not finish'),
+    h('div', { class: 'hint' }, ok ? (what === 'rm' ? 'Herdr itself and your config stay on this PC.' : 'Open it from the Start menu, or press the button.') : r.error + ' (log: ' + I.log_path + ')'));
+  if (ok && what !== 'rm') {
+    act.append(h('button', { class: 'btn primary', onclick: () => api('/api/launch', 'POST', {}).catch(e => alert(e.message)) }, 'Open Herdr'),
+      h('button', { class: 'btn', onclick: () => api('/api/open', 'POST', { what: 'appearance' }) }, 'Open Appearance'));
+  }
+  act.append(h('button', { class: 'btn', onclick: () => api('/api/quit', 'POST', {}).then(() => window.close()) }, 'Close'));
+  if (!ok) act.prepend(h('button', { class: 'btn primary', onclick: () => location.reload() }, 'Try again'));
+}
+async function start() {
+  if (busy) return; busy = true;
+  const opts = readOptions();
+  $('#opts').style.opacity = .5; $('#go').disabled = true; if ($('#rm')) $('#rm').disabled = true;
+  $('#aboutbox').style.display = 'none'; $('#logbox').style.display = ''; $('#log').replaceChildren(); $('#barfill').style.width = '0';
+  try { await api('/api/install/start', 'POST', opts); finish(await pollLog(0), 'go'); }
+  catch (e) { addLog(['FAILED: ' + e.message]); finish({ error: e.message }, 'go'); }
+}
+async function remove() {
+  if (busy || !confirm('Remove the Herdr shortcuts, fonts, terminal profile and tools?\n\nHerdr itself and your config stay on this PC.')) return;
+  busy = true;
+  $('#aboutbox').style.display = 'none'; $('#logbox').style.display = ''; $('#log').replaceChildren(); $('#barfill').style.width = '100%';
+  try { await api('/api/install/uninstall', 'POST', {}); finish(await pollLog(0), 'rm'); }
+  catch (e) { finish({ error: e.message }, 'rm'); }
+}
+async function init() {
+  I = await api('/api/install/info'); chrome(I.preview); renderPreview($('#preview'), I.preview);
+  build(); startHeartbeat();
+}
+init().catch(e => document.body.append(h('pre', { style: { padding: '20px', color: '#ff5c7a' } }, 'Could not load: ' + e.message)));
+</script></body></html>
